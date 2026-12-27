@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import com.kirora.androidsdk.model.KiroraColorScheme
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BinaryMessenger
@@ -11,6 +12,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -129,6 +131,21 @@ class KiroraFlutterPluginTest {
         val answer = ArgumentCaptor.forClass(Any::class.java)
         eventually { verify(result).success(answer.capture()) }
         assertEquals(true, (answer.value as Map<*, *>)["trackingConsent"])
+    }
+
+    @Test
+    fun anInboxModeIsOnlySetWhenTheAppSetsIt() {
+        val inApp = InAppCalls(KiroraFlutterPlugin())
+        assertNull(inApp.themeFromWire(mapOf("mode" to null))!!.mode)
+        assertEquals(KiroraColorScheme.SYSTEM, inApp.themeFromWire(mapOf("mode" to "system"))!!.mode)
+        assertEquals(KiroraColorScheme.DARK, inApp.colorSchemeFromWire("dark"))
+    }
+
+    @Test
+    fun lightAndDarkCanChangeLater() {
+        val plugin = attach()
+        call(plugin, "configure", options() + ("colorScheme" to "light"))
+        verify(call(plugin, "setColorScheme", mapOf("colorScheme" to "dark"))).success(null)
     }
 
     @Test

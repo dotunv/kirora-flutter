@@ -4,6 +4,7 @@ library;
 export 'src/errors.dart' show KiroraApiError, KiroraError, UserTokenError;
 export 'src/in_app.dart'
     show
+        KiroraColorScheme,
         KiroraInAppAction,
         KiroraInAppEvent,
         KiroraInAppEventType,
@@ -12,7 +13,6 @@ export 'src/in_app.dart'
         KiroraInboxColor,
         KiroraInboxMessage,
         KiroraInboxMessageButton,
-        KiroraInboxThemeMode,
         KiroraInboxShadow,
         KiroraInboxState,
         KiroraInboxTheme;

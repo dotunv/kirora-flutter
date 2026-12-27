@@ -87,6 +87,7 @@ void main() {
         linkSchemes: const {'mailto'},
         allowCustomHtml: true,
         handleInAppAction: (_) {},
+        colorScheme: KiroraColorScheme.dark,
         inboxTheme: const KiroraInboxTheme(
           colors: {'accent': KiroraInboxColor('#112233')}, borderRadius: 8, shadow: KiroraInboxShadow.small),
       ),
@@ -100,8 +101,41 @@ void main() {
     expect(calls.first.arguments, containsPair('hasInAppActionHandler', true));
     expect((calls.first.arguments as Map)['inboxTheme'], {
       'colors': {'accent': {'light': '#112233', 'dark': '#112233'}},
-      'fontFamily': null, 'baseFontSize': null, 'borderRadius': 8, 'shadow': 'small', 'mode': 'system',
+      'fontFamily': null, 'baseFontSize': null, 'borderRadius': 8, 'shadow': 'small',
+      'mode': null, // not set: the inbox follows colorScheme
     });
+    expect(calls.first.arguments, containsPair('colorScheme', 'dark'));
+  });
+
+  test('light and dark can change later, and an inbox mode of system is sent as set', () async {
+    final k = Kirora(const KiroraOptions(clientKey: 'k', logLevel: LogLevel.none), channel: sdk)
+      ..setColorScheme(KiroraColorScheme.light)
+      ..setInboxTheme(const KiroraInboxTheme(mode: KiroraColorScheme.system));
+    await k.flush();
+    expect(calls.first.arguments, containsPair('colorScheme', 'system'));
+    expect(calls.singleWhere((c) => c.method == 'setColorScheme').arguments, {'colorScheme': 'light'});
+    final sent = calls.singleWhere((c) => c.method == 'setInboxTheme').arguments as Map;
+    expect(sent['theme'], containsPair('mode', 'system'));
+  });
+
+  test('inbox changes and a sign-out are sent in the order they are called', () async {
+    final k = Kirora(const KiroraOptions(clientKey: 'k', logLevel: LogLevel.none), channel: sdk);
+    Future<void> change() => Future.wait([
+          k.markInboxMessageRead('m'),
+          k.markInboxMessageRead('m', read: false),
+          k.markAllInboxMessagesRead(),
+          k.deleteInboxMessage('m'),
+          k.logout(),
+        ]);
+    await change(); // while it is being set up
+    await change();
+    final sent = [
+      for (final c in calls)
+        if (c.method.contains('Inbox') || c.method == 'logout')
+          c.method == 'markInboxMessageRead' ? 'read ${(c.arguments as Map)['read']}' : c.method,
+    ];
+    const once = ['read true', 'read false', 'markAllInboxMessagesRead', 'deleteInboxMessage', 'logout'];
+    expect(sent, [...once, ...once]);
   });
 
   test('actions and events are read, and a value from a later SDK is left out', () async {

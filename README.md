@@ -418,6 +418,21 @@ kirora.resumeInApp();
 - **Turning it off:** `inApp: KiroraInAppOptions.off` turns off messages and the inbox in this
   app.
 
+### Light and dark
+
+Messages and the inbox follow the device's light or dark setting. If your app is always light or
+always dark, set `colorScheme: KiroraColorScheme.light` or `KiroraColorScheme.dark` in the options.
+
+If your app has its own dark mode switch, call `setColorScheme` when the user changes it. A message
+already on screen changes too. The SDK doesn't save the choice, so set it each time your app starts:
+
+```dart
+kirora.setColorScheme(KiroraColorScheme.dark);
+```
+
+On iOS, most messages are drawn in the SDK's own window, so they don't follow a light or dark style
+that your app forces on its own windows. Set `colorScheme` to match.
+
 ### Inline messages
 
 Put a `KiroraPlacement` where the message should go, with the placement ID you use in Kirora.
@@ -463,17 +478,18 @@ Scaffold(
 The button and the list show nothing while nobody is signed in or in-app messages are off.
 
 They follow your workspace's theme. To change their look, set `inboxTheme` in the options, or
-call `setInboxTheme` later, for example when the user turns on dark mode in your app. What you
-leave out keeps the workspace's look, and `setInboxTheme(null)` goes back to it. In-app messages
-don't change.
+call `setInboxTheme` later. What you leave out keeps the workspace's look, and
+`setInboxTheme(null)` goes back to it. In-app messages don't change.
 
 ```dart
 kirora.setInboxTheme(const KiroraInboxTheme(
   colors: {'accent': KiroraInboxColor.modes(light: '#0A7F5A', dark: '#5FD3AE')},
   baseFontSize: 17, // 12 to 20
-  mode: KiroraInboxThemeMode.dark,
 ));
 ```
+
+The inbox is light or dark as `colorScheme` says. Set the theme's `mode` only if the inbox should be
+different from your messages.
 
 `fontFamily` must name a font the Android or iOS app knows. A font declared only in
 `pubspec.yaml` won't work.

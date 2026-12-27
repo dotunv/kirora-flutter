@@ -250,6 +250,7 @@ public final class KiroraFlutterPlugin: NSObject, FlutterPlugin {
             linkSchemes: args["linkSchemes"] as? [String] ?? [],
             allowCustomHtml: args["allowCustomHtml"] as? Bool == true,
             handleInAppAction: handleInAppAction,
+            colorScheme: InAppCalls.colorSchemeFromWire(args["colorScheme"]) ?? .system,
             inboxTheme: InAppCalls.themeFromWire(args["inboxTheme"])
         ))
 

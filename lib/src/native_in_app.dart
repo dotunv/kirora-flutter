@@ -101,6 +101,9 @@ class NativeInApp {
 
   void closeInbox() => _calls.sendAndForget('closeInbox');
 
+  void setColorScheme(KiroraColorScheme scheme) =>
+      _calls.sendAndForget('setColorScheme', {'colorScheme': scheme.name});
+
   void setInboxTheme(KiroraInboxTheme? theme) =>
       _calls.sendAndForget('setInboxTheme', {'theme': inboxThemeToWire(theme)});
 

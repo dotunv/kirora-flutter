@@ -124,6 +124,9 @@ class KiroraMock implements Kirora {
   void closeInbox() => _record('closeInbox');
 
   @override
+  void setColorScheme(KiroraColorScheme scheme) => _record('setColorScheme', {'colorScheme': scheme});
+
+  @override
   void setInboxTheme(KiroraInboxTheme? theme) => _record('setInboxTheme', {'theme': theme});
 
   @override

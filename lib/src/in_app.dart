@@ -139,6 +139,14 @@ class KiroraInboxState {
   String toString() => 'KiroraInboxState(unreadCount: $unreadCount, messages: ${messages.length}, hasMore: $hasMore)';
 }
 
+/// Whether in-app messages and the inbox are light or dark.
+enum KiroraColorScheme {
+  /// As the device is set.
+  system,
+  light,
+  dark,
+}
+
 /// A colour as hex text (`#rgb`, `#rrggbb` or `#rrggbbaa`) for light and dark mode.
 class KiroraInboxColor {
   /// The same colour in both modes.
@@ -154,8 +162,6 @@ class KiroraInboxColor {
 
 enum KiroraInboxShadow { none, small, large }
 
-enum KiroraInboxThemeMode { system, light, dark }
-
 /// Restyles Kirora's inbox button, panel and list. A value left out keeps the workspace's own.
 /// Never changes in-app messages.
 class KiroraInboxTheme {
@@ -165,7 +171,7 @@ class KiroraInboxTheme {
     this.baseFontSize,
     this.borderRadius,
     this.shadow,
-    this.mode = KiroraInboxThemeMode.system,
+    this.mode,
   });
 
   /// By the theme's names: `background`, `text`, `accent`, `buttonText`, `error`.
@@ -181,8 +187,9 @@ class KiroraInboxTheme {
   final int? borderRadius;
   final KiroraInboxShadow? shadow;
 
-  /// For an app with its own dark mode switch.
-  final KiroraInboxThemeMode mode;
+  /// Set it only if the inbox should be different from your messages. Left out, the inbox follows
+  /// `KiroraOptions.colorScheme`.
+  final KiroraColorScheme? mode;
 }
 
 // Between Dart and the native SDKs. Not exported.
@@ -197,7 +204,7 @@ Map<String, Object?>? inboxThemeToWire(KiroraInboxTheme? theme) => theme == null
         'baseFontSize': theme.baseFontSize,
         'borderRadius': theme.borderRadius,
         'shadow': theme.shadow?.name,
-        'mode': theme.mode.name,
+        'mode': theme.mode?.name,
       };
 
 /// Null when it has no name.

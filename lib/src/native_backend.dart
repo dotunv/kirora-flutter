@@ -135,6 +135,7 @@ class NativeBackend implements NativeCalls {
       'linkSchemes': options.linkSchemes.toList(),
       'allowCustomHtml': options.allowCustomHtml,
       'hasInAppActionHandler': options.handleInAppAction != null,
+      'colorScheme': options.colorScheme.name,
       'inboxTheme': inboxThemeToWire(options.inboxTheme),
       'generation': _generation,
       'sdkVersion': sdkVersion,

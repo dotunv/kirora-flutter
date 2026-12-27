@@ -6,6 +6,7 @@ import com.kirora.androidsdk.model.KiroraInAppEvent
 import com.kirora.androidsdk.model.KiroraInboxButtonType
 import com.kirora.androidsdk.model.KiroraInboxMessage
 import com.kirora.androidsdk.model.KiroraInboxState
+import com.kirora.androidsdk.model.KiroraColorScheme
 import com.kirora.androidsdk.model.KiroraInboxTheme
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel.Result
@@ -56,6 +57,9 @@ internal class InAppCalls(private val plugin: KiroraFlutterPlugin) {
             "showMessage" -> plugin.answerOrFail(result) { it.showMessage(call.argument<String>("campaignId") ?: "") }
             "openInbox" -> plugin.fireAndForget(result) { it.openInbox() }
             "closeInbox" -> plugin.fireAndForget(result) { it.closeInbox() }
+            "setColorScheme" -> plugin.fireAndForget(result) {
+                it.setColorScheme(colorSchemeFromWire(call.argument<Any>("colorScheme")) ?: KiroraColorScheme.SYSTEM)
+            }
             "setInboxTheme" -> plugin.fireAndForget(result) { it.setInboxTheme(themeFromWire(call.argument<Any>("theme"))) }
             "getInboxMessages" -> plugin.withKirora(result) { result.success(it.getInboxMessages().map(::toWire)) }
             "fetchNextInboxPage" -> plugin.answerOrFail(result) { it.fetchNextInboxPage() }
@@ -100,6 +104,10 @@ internal class InAppCalls(private val plugin: KiroraFlutterPlugin) {
         "deletable" to message.deletable
     )
 
+    /** Dart's `KiroraColorScheme`. Null when it isn't set. */
+    fun colorSchemeFromWire(value: Any?): KiroraColorScheme? =
+        KiroraColorScheme.entries.find { it.name.equals(value as? String, true) }
+
     /** Dart's `KiroraInboxTheme`. The SDK checks the values and logs any it leaves out. */
     fun themeFromWire(value: Any?): KiroraInboxTheme? {
         val theme = value as? Map<*, *> ?: return null
@@ -108,7 +116,7 @@ internal class InAppCalls(private val plugin: KiroraFlutterPlugin) {
             .baseFontSize((theme["baseFontSize"] as? Number)?.toInt())
             .borderRadius((theme["borderRadius"] as? Number)?.toInt())
             .shadow(KiroraInboxTheme.Shadow.entries.find { it.name.equals(theme["shadow"] as? String, true) })
-            .mode(KiroraInboxTheme.Mode.entries.find { it.name.equals(theme["mode"] as? String, true) } ?: KiroraInboxTheme.Mode.SYSTEM)
+            .mode(colorSchemeFromWire(theme["mode"]))
         (theme["colors"] as? Map<*, *>)?.forEach { (name, color) ->
             val modes = color as? Map<*, *> ?: return@forEach
             builder.color(name.toString(), modes["light"].toString(), modes["dark"].toString())

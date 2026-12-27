@@ -34,6 +34,9 @@ final class InAppCalls {
         case "closeInbox":
             kirora.closeInbox()
             result(nil)
+        case "setColorScheme":
+            kirora.setColorScheme(Self.colorSchemeFromWire(args["colorScheme"]) ?? .system)
+            result(nil)
         case "setInboxTheme":
             kirora.setInboxTheme(Self.themeFromWire(args["theme"]))
             result(nil)
@@ -47,13 +50,16 @@ final class InAppCalls {
             KiroraFlutterPlugin.answerOrFail(result) { try await kirora.showMessage(campaignId) }
         case "fetchNextInboxPage":
             KiroraFlutterPlugin.answerOrFail(result) { try await kirora.fetchNextInboxPage() }
+        // These three start outside the task, so they keep their order, with logout() too.
         case "markInboxMessageRead":
-            let read = args["read"] as? Bool != false
-            KiroraFlutterPlugin.answerOrFail(result) { try await kirora.markInboxMessageRead(messageId, read: read) }
+            let change = kirora.startMarkInboxMessageRead(messageId, read: args["read"] as? Bool != false)
+            KiroraFlutterPlugin.answerOrFail(result) { try await change.value }
         case "markAllInboxMessagesRead":
-            KiroraFlutterPlugin.answerOrFail(result) { try await kirora.markAllInboxMessagesRead() }
+            let change = kirora.startMarkAllInboxMessagesRead()
+            KiroraFlutterPlugin.answerOrFail(result) { try await change.value }
         case "deleteInboxMessage":
-            KiroraFlutterPlugin.answerOrFail(result) { try await kirora.deleteInboxMessage(messageId) }
+            let change = kirora.startDeleteInboxMessage(messageId)
+            KiroraFlutterPlugin.answerOrFail(result) { try await change.value }
         default:
             return false
         }
@@ -129,6 +135,11 @@ final class InAppCalls {
         ]
     }
 
+    /// Dart's `KiroraColorScheme`. Nil when it isn't set.
+    static func colorSchemeFromWire(_ value: Any?) -> KiroraColorScheme? {
+        (value as? String).flatMap(KiroraColorScheme.init(rawValue:))
+    }
+
     /// Dart's `KiroraInboxTheme`. The SDK checks the values and logs any it leaves out.
     static func themeFromWire(_ value: Any?) -> KiroraInboxTheme? {
         guard let theme = value as? [String: Any] else { return nil }
@@ -139,7 +150,7 @@ final class InAppCalls {
             baseFontSize: theme["baseFontSize"] as? Int,
             borderRadius: theme["borderRadius"] as? Int,
             shadow: (theme["shadow"] as? String).flatMap(KiroraInboxTheme.Shadow.init(rawValue:)),
-            mode: (theme["mode"] as? String).flatMap(KiroraInboxTheme.Mode.init(rawValue:)) ?? .system
+            mode: colorSchemeFromWire(theme["mode"])
         )
     }
 }

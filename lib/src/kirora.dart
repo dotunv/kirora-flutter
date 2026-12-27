@@ -130,8 +130,11 @@ class Kirora {
 
   void closeInbox() => _backend.inApp.closeInbox();
 
-  /// Replaces `KiroraOptions.inboxTheme`, for an app with its own dark mode switch. Null goes back
-  /// to the workspace's theme.
+  /// Replaces `KiroraOptions.colorScheme`, for an app with its own dark mode switch. A message on
+  /// screen and an open inbox change at once. Not kept after a restart: set it each time.
+  void setColorScheme(KiroraColorScheme scheme) => _backend.inApp.setColorScheme(scheme);
+
+  /// Replaces `KiroraOptions.inboxTheme`. Null goes back to the workspace's theme.
   void setInboxTheme(KiroraInboxTheme? theme) => _backend.inApp.setInboxTheme(theme);
 
   /// The inbox now, to each new listener, and then every change: for an unread count or a list of

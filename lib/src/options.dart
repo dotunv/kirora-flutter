@@ -115,6 +115,7 @@ class KiroraOptions {
     this.linkSchemes = const {},
     this.allowCustomHtml = false,
     this.handleInAppAction,
+    this.colorScheme = KiroraColorScheme.system,
     this.inboxTheme,
   });
 
@@ -173,6 +174,10 @@ class KiroraOptions {
   /// Called when a message runs an app action, such as opening your chat. Without it, the action
   /// fails and the message stays open.
   final void Function(KiroraInAppAction action)? handleInAppAction;
+
+  /// Whether in-app messages and the inbox are light or dark. Change it later with
+  /// `setColorScheme`.
+  final KiroraColorScheme colorScheme;
 
   /// The look of Kirora's inbox, over the workspace's theme. Change it later with `setInboxTheme`.
   final KiroraInboxTheme? inboxTheme;

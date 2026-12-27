@@ -77,6 +77,7 @@ void main() {
       'linkSchemes': <String>[],
       'allowCustomHtml': false,
       'hasInAppActionHandler': false,
+      'colorScheme': 'system',
       'inboxTheme': null,
       'generation': isA<int>(),
       'sdkVersion': sdkVersion,

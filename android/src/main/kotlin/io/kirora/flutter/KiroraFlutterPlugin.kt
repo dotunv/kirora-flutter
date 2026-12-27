@@ -11,6 +11,7 @@ import android.util.Log
 import com.kirora.androidsdk.Kirora
 import com.kirora.androidsdk.KiroraInternalApi
 import com.kirora.androidsdk.model.AuthFailureReason
+import com.kirora.androidsdk.model.KiroraColorScheme
 import com.kirora.androidsdk.model.KiroraInAppOptions
 import com.kirora.androidsdk.model.KiroraOptions
 import com.kirora.androidsdk.model.KiroraPushOptions
@@ -302,7 +303,8 @@ class KiroraFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                     // Only when the app has one: with a handler, the SDK counts the action as done.
                     handleInAppAction = if (call.argument<Boolean>("hasInAppActionHandler") == true) inApp::sendAction else null,
                     linkSchemes = call.argument<List<String>>("linkSchemes").orEmpty().toSet(),
-                    inboxTheme = inApp.themeFromWire(call.argument<Any>("inboxTheme"))
+                    inboxTheme = inApp.themeFromWire(call.argument<Any>("inboxTheme")),
+                    colorScheme = inApp.colorSchemeFromWire(call.argument<Any>("colorScheme")) ?: KiroraColorScheme.SYSTEM
                 )
             )
             // Whether tracking is allowed now, so Dart's beforeSend never sees an event it isn't.
